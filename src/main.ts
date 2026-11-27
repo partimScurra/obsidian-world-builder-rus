@@ -89,11 +89,11 @@ class WorldBuilderView extends ItemView {
 
 		const tabBar = containerEl.createDiv("wb-tabs");
 		const tabs: { id: WBTab; label: string }[] = [
-			{ id: "characters", label: "Characters" },
-			{ id: "locations", label: "Locations" },
-			{ id: "factions", label: "Factions" },
-			{ id: "lore", label: "Lore" },
-			{ id: "timeline", label: "Timeline" },
+			{ id: "characters", label: "Персонажи" },
+			{ id: "locations", label: "Локации" },
+			{ id: "factions", label: "Фракции" },
+			{ id: "lore", label: "Лор" },
+			{ id: "timeline", label: "История/Таймлайн" },
 		];
 
 		const contents: Partial<Record<WBTab, HTMLElement>> = {};
@@ -221,7 +221,7 @@ class CharacterModal extends Modal {
 	plugin: WorldBuilderPlugin;
 	onDone: () => void;
 	data = {
-		name: "", role: "protagonist", age: "", faction: "",
+		name: "", role: "протагонист", age: "", faction: "",
 		physicalDesc: "", personality: "", goals: "", secrets: ""
 	};
 
@@ -234,47 +234,47 @@ class CharacterModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.addClass("wb-modal");
-		contentEl.createEl("h2", { text: "New Character" });
+		contentEl.createEl("h2", { text: "Новый персонаж" });
 
-		new Setting(contentEl).setName("Name").addText((t) => {
-			t.setPlaceholder("Character name").onChange((v) => (this.data.name = v));
+		new Setting(contentEl).setName("Имя").addText((t) => {
+			t.setPlaceholder("Имя персонажа").onChange((v) => (this.data.name = v));
 		});
-		new Setting(contentEl).setName("Role").addDropdown((d) => {
-			["protagonist", "antagonist", "supporting", "minor"].forEach((o) =>
+		new Setting(contentEl).setName("Роль").addDropdown((d) => {
+			["протагонист", "антагонист", "второй план", "третий план"].forEach((o) =>
 				d.addOption(o, o.charAt(0).toUpperCase() + o.slice(1))
 			);
 			d.onChange((v) => (this.data.role = v));
 		});
-		new Setting(contentEl).setName("Age").addText((t) => {
-			t.setPlaceholder("e.g. 34").onChange((v) => (this.data.age = v));
+		new Setting(contentEl).setName("Возраст").addText((t) => {
+			t.setPlaceholder("напр. 34").onChange((v) => (this.data.age = v));
 		});
-		new Setting(contentEl).setName("Faction").addText((t) => {
-			t.setPlaceholder("Faction name").onChange((v) => (this.data.faction = v));
+		new Setting(contentEl).setName("Фракция").addText((t) => {
+			t.setPlaceholder("Название фракции").onChange((v) => (this.data.faction = v));
 		});
-		new Setting(contentEl).setName("Physical Description").addTextArea((t) => {
+		new Setting(contentEl).setName("Внешность").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.onChange((v) => (this.data.physicalDesc = v));
 		});
-		new Setting(contentEl).setName("Personality").addTextArea((t) => {
+		new Setting(contentEl).setName("Личность").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.onChange((v) => (this.data.personality = v));
 		});
-		new Setting(contentEl).setName("Goals").addTextArea((t) => {
+		new Setting(contentEl).setName("Цели").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.onChange((v) => (this.data.goals = v));
 		});
-		new Setting(contentEl).setName("Secrets").addTextArea((t) => {
+		new Setting(contentEl).setName("Тайны").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.onChange((v) => (this.data.secrets = v));
 		});
 
 		new Setting(contentEl).addButton((b) =>
-			b.setButtonText("Create").setCta().onClick(() => this.submit())
+			b.setButtonText("Создать").setCta().onClick(() => this.submit())
 		);
 	}
 
 	async submit() {
-		if (!this.data.name.trim()) { new Notice("Name is required."); return; }
+		if (!this.data.name.trim()) { new Notice("Требуется имя."); return; }
 		const folder = `${this.plugin.settings.worldFolder}/Characters`;
 		const content = [
 			"---",
@@ -287,20 +287,20 @@ class CharacterModal extends Modal {
 			"",
 			`# ${this.data.name}`,
 			"",
-			"## Physical Description",
+			"## Внешность",
 			this.data.physicalDesc || "_None provided._",
 			"",
-			"## Personality",
+			"## Личность",
 			this.data.personality || "_None provided._",
 			"",
-			"## Goals",
+			"## Цели",
 			this.data.goals || "_None provided._",
 			"",
-			"## Secrets",
+			"## Тайны",
 			this.data.secrets || "_None provided._",
 		].join("\n");
 		const file = await createNote(this.app, folder, this.data.name, content);
-		new Notice(`Character "${this.data.name}" created.`);
+		new Notice(`Персонаж "${this.data.name}" создан.`);
 		this.close();
 		this.onDone();
 		await this.app.workspace.getLeaf().openFile(file);
@@ -313,7 +313,7 @@ class LocationModal extends Modal {
 	plugin: WorldBuilderPlugin;
 	onDone: () => void;
 	data = {
-		name: "", type: "city", parent: "", description: "",
+		name: "", type: "город", parent: "", description: "",
 		inhabitants: "", secrets: ""
 	};
 
@@ -326,40 +326,40 @@ class LocationModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.addClass("wb-modal");
-		contentEl.createEl("h2", { text: "New Location" });
+		contentEl.createEl("h2", { text: "Новая локация" });
 
-		new Setting(contentEl).setName("Name").addText((t) => {
-			t.setPlaceholder("Location name").onChange((v) => (this.data.name = v));
+		new Setting(contentEl).setName("Название").addText((t) => {
+			t.setPlaceholder("Название локации").onChange((v) => (this.data.name = v));
 		});
-		new Setting(contentEl).setName("Type").addDropdown((d) => {
-			["city", "region", "building", "landmark", "other"].forEach((o) =>
+		new Setting(contentEl).setName("Тип").addDropdown((d) => {
+			["город", "регион", "строение", "достопримечательность", "другое"].forEach((o) =>
 				d.addOption(o, o.charAt(0).toUpperCase() + o.slice(1))
 			);
 			d.onChange((v) => (this.data.type = v));
 		});
-		new Setting(contentEl).setName("Parent Location").addText((t) => {
-			t.setPlaceholder("e.g. The Northern Kingdom").onChange((v) => (this.data.parent = v));
+		new Setting(contentEl).setName("Находится в локации").addText((t) => {
+			t.setPlaceholder("напр. Северное Королевство").onChange((v) => (this.data.parent = v));
 		});
-		new Setting(contentEl).setName("Description").addTextArea((t) => {
+		new Setting(contentEl).setName("Описание").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.onChange((v) => (this.data.description = v));
 		});
-		new Setting(contentEl).setName("Who Lives Here").addTextArea((t) => {
+		new Setting(contentEl).setName("Население").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.onChange((v) => (this.data.inhabitants = v));
 		});
-		new Setting(contentEl).setName("Secrets").addTextArea((t) => {
+		new Setting(contentEl).setName("Тайны").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.onChange((v) => (this.data.secrets = v));
 		});
 
 		new Setting(contentEl).addButton((b) =>
-			b.setButtonText("Create").setCta().onClick(() => this.submit())
+			b.setButtonText("Создать").setCta().onClick(() => this.submit())
 		);
 	}
 
 	async submit() {
-		if (!this.data.name.trim()) { new Notice("Name is required."); return; }
+		if (!this.data.name.trim()) { new Notice("Требуется название."); return; }
 		const folder = `${this.plugin.settings.worldFolder}/Locations`;
 		const parentLink = this.data.parent ? `[[${this.data.parent}]]` : "";
 		const content = [
@@ -372,18 +372,18 @@ class LocationModal extends Modal {
 			"",
 			`# ${this.data.name}`,
 			"",
-			...(parentLink ? [`**Part of:** ${parentLink}`, ""] : []),
-			"## Description",
+			...(parentLink ? [`**Находится в:** ${parentLink}`, ""] : []),
+			"## Описание",
 			this.data.description || "_None provided._",
 			"",
-			"## Who Lives Here",
+			"## Население",
 			this.data.inhabitants || "_None provided._",
 			"",
-			"## Secrets",
+			"## Тайны",
 			this.data.secrets || "_None provided._",
 		].join("\n");
 		const file = await createNote(this.app, folder, this.data.name, content);
-		new Notice(`Location "${this.data.name}" created.`);
+		new Notice(`Локация "${this.data.name}" создана.`);
 		this.close();
 		this.onDone();
 		await this.app.workspace.getLeaf().openFile(file);
@@ -396,7 +396,7 @@ class FactionModal extends Modal {
 	plugin: WorldBuilderPlugin;
 	onDone: () => void;
 	data = {
-		name: "", alignment: "neutral", goals: "", enemies: "", allies: "", description: ""
+		name: "", alignment: "нейтральное", goals: "", enemies: "", allies: "", description: ""
 	};
 
 	constructor(app: App, plugin: WorldBuilderPlugin, onDone: () => void) {
@@ -408,39 +408,39 @@ class FactionModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.addClass("wb-modal");
-		contentEl.createEl("h2", { text: "New Faction" });
+		contentEl.createEl("h2", { text: "Новая фракция" });
 
-		new Setting(contentEl).setName("Name").addText((t) => {
-			t.setPlaceholder("Faction name").onChange((v) => (this.data.name = v));
+		new Setting(contentEl).setName("Название").addText((t) => {
+			t.setPlaceholder("Название фракции").onChange((v) => (this.data.name = v));
 		});
-		new Setting(contentEl).setName("Alignment").addDropdown((d) => {
-			["lawful", "neutral", "chaotic"].forEach((o) =>
+		new Setting(contentEl).setName("Мировоззрение").addDropdown((d) => {
+			["законное", "нейтральное", "хаотичное"].forEach((o) =>
 				d.addOption(o, o.charAt(0).toUpperCase() + o.slice(1))
 			);
 			d.onChange((v) => (this.data.alignment = v));
 		});
-		new Setting(contentEl).setName("Goals").addTextArea((t) => {
+		new Setting(contentEl).setName("Цели").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.onChange((v) => (this.data.goals = v));
 		});
-		new Setting(contentEl).setName("Enemies").addText((t) => {
-			t.setPlaceholder("Comma-separated").onChange((v) => (this.data.enemies = v));
+		new Setting(contentEl).setName("Противники").addText((t) => {
+			t.setPlaceholder("напр. Фракция 1, Фракция 2").onChange((v) => (this.data.enemies = v));
 		});
-		new Setting(contentEl).setName("Allies").addText((t) => {
-			t.setPlaceholder("Comma-separated").onChange((v) => (this.data.allies = v));
+		new Setting(contentEl).setName("Союзники").addText((t) => {
+			t.setPlaceholder("напр. Фракция 1, Фракция 2").onChange((v) => (this.data.allies = v));
 		});
-		new Setting(contentEl).setName("Description").addTextArea((t) => {
+		new Setting(contentEl).setName("Описание").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.onChange((v) => (this.data.description = v));
 		});
 
 		new Setting(contentEl).addButton((b) =>
-			b.setButtonText("Create").setCta().onClick(() => this.submit())
+			b.setButtonText("Создать").setCta().onClick(() => this.submit())
 		);
 	}
 
 	async submit() {
-		if (!this.data.name.trim()) { new Notice("Name is required."); return; }
+		if (!this.data.name.trim()) { new Notice("Требуется название."); return; }
 		const folder = `${this.plugin.settings.worldFolder}/Factions`;
 		const enemyLinks = this.data.enemies.split(",").filter(Boolean).map((e) => `[[${e.trim()}]]`).join(", ");
 		const allyLinks = this.data.allies.split(",").filter(Boolean).map((a) => `[[${a.trim()}]]`).join(", ");
@@ -454,13 +454,13 @@ class FactionModal extends Modal {
 			"",
 			`# ${this.data.name}`,
 			"",
-			`**Alignment:** ${this.data.alignment}`,
+			`**Мировоззрение:** ${this.data.alignment}`,
 		];
-		if (enemyLinks) lines.push(`**Enemies:** ${enemyLinks}`);
-		if (allyLinks) lines.push(`**Allies:** ${allyLinks}`);
-		lines.push("", "## Goals", this.data.goals || "_None provided._", "", "## Description", this.data.description || "_None provided._");
+		if (enemyLinks) lines.push(`**Противники:** ${enemyLinks}`);
+		if (allyLinks) lines.push(`**Союзники:** ${allyLinks}`);
+		lines.push("", "## Цели", this.data.goals || "_None provided._", "", "## Описание", this.data.description || "_None provided._");
 		const file = await createNote(this.app, folder, this.data.name, lines.join("\n"));
-		new Notice(`Faction "${this.data.name}" created.`);
+		new Notice(`Фракция "${this.data.name}" создана.`);
 		this.close();
 		this.onDone();
 		await this.app.workspace.getLeaf().openFile(file);
@@ -472,7 +472,7 @@ class FactionModal extends Modal {
 class LoreModal extends Modal {
 	plugin: WorldBuilderPlugin;
 	onDone: () => void;
-	data = { title: "", category: "history", content: "" };
+	data = { title: "", category: "история", content: "" };
 
 	constructor(app: App, plugin: WorldBuilderPlugin, onDone: () => void) {
 		super(app);
@@ -483,18 +483,18 @@ class LoreModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.addClass("wb-modal");
-		contentEl.createEl("h2", { text: "New Lore Entry" });
+		contentEl.createEl("h2", { text: "Новая запись в лоре" });
 
-		new Setting(contentEl).setName("Title").addText((t) => {
-			t.setPlaceholder("Entry title").onChange((v) => (this.data.title = v));
+		new Setting(contentEl).setName("Заголовок").addText((t) => {
+			t.setPlaceholder("Заголовок записи").onChange((v) => (this.data.title = v));
 		});
-		new Setting(contentEl).setName("Category").addDropdown((d) => {
-			["history", "magic", "religion", "culture", "other"].forEach((o) =>
+		new Setting(contentEl).setName("категория").addDropdown((d) => {
+			["история", "магия", "религия", "культура", "другое"].forEach((o) =>
 				d.addOption(o, o.charAt(0).toUpperCase() + o.slice(1))
 			);
 			d.onChange((v) => (this.data.category = v));
 		});
-		new Setting(contentEl).setName("Content").addTextArea((t) => {
+		new Setting(contentEl).setName("Содержание").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.inputEl.style.minHeight = "120px";
 			t.onChange((v) => (this.data.content = v));
@@ -506,7 +506,7 @@ class LoreModal extends Modal {
 	}
 
 	async submit() {
-		if (!this.data.title.trim()) { new Notice("Title is required."); return; }
+		if (!this.data.title.trim()) { new Notice("Требуется заголовок."); return; }
 		const folder = `${this.plugin.settings.worldFolder}/Lore`;
 		const content = [
 			"---",
@@ -522,7 +522,7 @@ class LoreModal extends Modal {
 			this.data.content || "_No content yet._",
 		].join("\n");
 		const file = await createNote(this.app, folder, this.data.title, content);
-		new Notice(`Lore entry "${this.data.title}" created.`);
+		new Notice(`Запись "${this.data.title}" создана.`);
 		this.close();
 		this.onDone();
 		await this.app.workspace.getLeaf().openFile(file);
@@ -545,23 +545,23 @@ class TimelineModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
 		contentEl.addClass("wb-modal");
-		contentEl.createEl("h2", { text: "New Timeline Event" });
+		contentEl.createEl("h2", { text: "Новое событие" });
 
-		new Setting(contentEl).setName("Date / Era").addText((t) => {
-			t.setPlaceholder("e.g. Year 342 AE").onChange((v) => (this.data.date = v));
+		new Setting(contentEl).setName("Дата/период").addText((t) => {
+			t.setPlaceholder("напр. 342 AE").onChange((v) => (this.data.date = v));
 		});
-		new Setting(contentEl).setName("Title").addText((t) => {
-			t.setPlaceholder("Event title").onChange((v) => (this.data.title = v));
+		new Setting(contentEl).setName("Заголовок").addText((t) => {
+			t.setPlaceholder("Заголовок события").onChange((v) => (this.data.title = v));
 		});
-		new Setting(contentEl).setName("Description").addTextArea((t) => {
+		new Setting(contentEl).setName("Описание").addTextArea((t) => {
 			t.inputEl.addClass("wb-textarea");
 			t.onChange((v) => (this.data.description = v));
 		});
-		new Setting(contentEl).setName("Linked Characters").addText((t) => {
-			t.setPlaceholder("Comma-separated names").onChange((v) => (this.data.characters = v));
+		new Setting(contentEl).setName("Связанные персонажи").addText((t) => {
+			t.setPlaceholder("напр. Персонаж 1, Персонаж 2").onChange((v) => (this.data.characters = v));
 		});
-		new Setting(contentEl).setName("Linked Locations").addText((t) => {
-			t.setPlaceholder("Comma-separated names").onChange((v) => (this.data.locations = v));
+		new Setting(contentEl).setName("Связанные локации").addText((t) => {
+			t.setPlaceholder("напр. Локация 1, Локация 2").onChange((v) => (this.data.locations = v));
 		});
 
 		new Setting(contentEl).addButton((b) =>
@@ -570,7 +570,7 @@ class TimelineModal extends Modal {
 	}
 
 	async submit() {
-		if (!this.data.title.trim()) { new Notice("Title is required."); return; }
+		if (!this.data.title.trim()) { new Notice("Требуется заголовок."); return; }
 		const folder = `${this.plugin.settings.worldFolder}/Timeline`;
 		const charLinks = this.data.characters.split(",").filter(Boolean).map((c) => `[[${c.trim()}]]`).join(", ");
 		const locLinks = this.data.locations.split(",").filter(Boolean).map((l) => `[[${l.trim()}]]`).join(", ");
@@ -584,13 +584,13 @@ class TimelineModal extends Modal {
 			"",
 			`# ${this.data.title}`,
 			"",
-			`**Date/Era:** ${this.data.date || "_Unknown_"}`,
+			`**Дата/период:** ${this.data.date || "_Unknown_"}`,
 		];
-		if (charLinks) lines.push(`**Characters:** ${charLinks}`);
-		if (locLinks) lines.push(`**Locations:** ${locLinks}`);
-		lines.push("", "## Description", this.data.description || "_None provided._");
+		if (charLinks) lines.push(`**Персонажи:** ${charLinks}`);
+		if (locLinks) lines.push(`**Локации:** ${locLinks}`);
+		lines.push("", "## Описание", this.data.description || "_None provided._");
 		const file = await createNote(this.app, folder, filename, lines.join("\n"));
-		new Notice(`Timeline event "${this.data.title}" created.`);
+		new Notice(`Событие "${this.data.title}" создано.`);
 		this.close();
 		this.onDone();
 		await this.app.workspace.getLeaf().openFile(file);
